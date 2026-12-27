@@ -19,11 +19,11 @@ $EM_CONF['campus_events_convert2news'] = [
     'author_company' => 'Brain Appeal GmbH',
     'author_email' => 'info@brain-appeal.com',
     'state' => 'stable',
-    'version' => '6.0.0',
+    'version' => '6.1.0',
     'constraints' => [
         'depends' => [
             'typo3' => '13.4.0-14.3.99',
-            'campus_events_connector' => '6.0.0-6.99.99',
+            'campus_events_connector' => '6.1.0-6.99.99',
             'news' => '14.0.0-15.99.99',
         ],
         'conflicts' => [],

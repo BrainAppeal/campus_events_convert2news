@@ -23,6 +23,7 @@ use BrainAppeal\CampusEventsConnector\Domain\Model\EventAttachment;
 use BrainAppeal\CampusEventsConnector\Domain\Model\EventImage;
 use BrainAppeal\CampusEventsConnector\Domain\Model\ImportedModelInterface;
 use BrainAppeal\CampusEventsConnector\Domain\Repository\EventRepository;
+use BrainAppeal\CampusEventsConnector\Import\Utility\Cache;
 use BrainAppeal\CampusEventsConvert2News\Domain\Model\Convert2NewsConfiguration;
 use BrainAppeal\CampusEventsConvert2News\Domain\Repository\NewsRepository;
 use Doctrine\DBAL\Exception;
@@ -49,6 +50,7 @@ use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 class Event2NewsConverter extends AbstractEventToObjectConverter
 {
     private const NEWS_TYPE_EXTERNAL = 2;
+    private const CONFIGURATION_TABLE = 'tx_campuseventsconnector_domain_model_convertconfiguration';
 
     /**
      * @var LanguageService|bool
@@ -145,12 +147,37 @@ class Event2NewsConverter extends AbstractEventToObjectConverter
         } catch (Exception $e) {
             unset($e);
         }
+        $this->clearNewsCaches($configuration);
         // Fix custom language service initialized
         if ($this->resetGlobalsLang === true) {
             unset($GLOBALS['LANG']);
         } elseif ($this->resetGlobalsLang instanceof LanguageService) {
             $GLOBALS['LANG'] = $this->resetGlobalsLang;
         }
+    }
+
+    /**
+     * Clears the cached pages with converted news. EXT:news only does this for changes made with the DataHandler, but the
+     * converter updates and removes the news with Extbase.
+     */
+    private function clearNewsCaches(ConvertConfiguration $configuration): void
+    {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('tx_news_domain_model_news');
+        // The detail pages of news that were removed by this conversion must be cleared too
+        $queryBuilder->getRestrictions()->removeAll();
+        $newsUids = $queryBuilder->select('uid')
+            ->from('tx_news_domain_model_news')
+            ->where($queryBuilder->expr()->eq(
+                'ce_import_source',
+                $queryBuilder->createNamedParameter(self::CONFIGURATION_TABLE . ':' . $configuration->getUid())
+            ))
+            ->executeQuery()
+            ->fetchFirstColumn();
+        $cacheTags = ['tx_news_domain_model_news', 'tx_news_pid_' . $configuration->getTargetPid()];
+        foreach ($newsUids as $newsUid) {
+            $cacheTags[] = 'tx_news_uid_' . $newsUid;
+        }
+        Cache::clearCacheTags($cacheTags);
     }
 
     /**

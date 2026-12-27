@@ -23,7 +23,8 @@ use TYPO3\CMS\Core\Attribute\AsEventListener;
 
 #[AsEventListener(
     identifier: 'campus-events-convert2news/post-import',
-    after: 'ce/import/finish-set-imported-at'
+    // Obsolete events must be deleted first, so that their news are removed in the same run
+    after: 'ce/import/finish, ce/import/finish-set-imported-at'
 )]
 class PostImportEventListener
 {

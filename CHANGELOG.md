@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## 6.1.0 (2026-12-27)
+
+### Fixed:
+- update the existing news instead of creating two new records for each event on every conversion
+- remove the news of deleted events in the same import run
+- clear the cached pages with converted news after each conversion
+
+### Added:
+- upgrade wizard "Remove duplicate news of converted events"; run it before the next import, so that the existing news are
+  assigned to their events again
+
+### Changed:
+- raise the dependency of `campus_events_connector` to version 6.1
+
 ## 6.0.0 (2026-06-01)
 
 ### Added:

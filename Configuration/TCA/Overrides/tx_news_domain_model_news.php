@@ -19,4 +19,11 @@ defined('TYPO3') || die();
  * Add extra fields
  */
 $importColumns = TCAUtility::getImportFieldConfiguration();
+// The converter identifies its news records by the import source. Without this column neither the DataHandler nor Extbase
+// store the value, so that every conversion would create new records instead of updating the existing ones
+$importColumns['ce_import_source'] = [
+    'config' => [
+        'type' => 'passthrough',
+    ],
+];
 ExtensionManagementUtility::addTCAcolumns('tx_news_domain_model_news', $importColumns);

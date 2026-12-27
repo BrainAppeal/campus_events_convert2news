@@ -23,7 +23,7 @@
   ],
   "require": {
     "typo3/cms-core": "^13.4 || ^14.3",
-    "brainappeal/campus_events_connector": "^6.0 || @dev",
+    "brainappeal/campus_events_connector": "^6.1 || @dev",
     "georgringer/news": "^14.0.0 || ^15.0.0"
   },
   "autoload": {
@@ -34,7 +34,7 @@
   "extra": {
     "typo3/cms": {
       "extension-key": "campus_events_convert2news",
-      "version": "6.0.0"
+      "version": "6.1.0"
     }
   }
 }
